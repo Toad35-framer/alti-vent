@@ -1,5 +1,92 @@
 # Changelog Alti-Vent
 
+## v3.6.0 — Décembre 2026 — Mise en conformité avec l'Annexe nationale + calcul de c₀(z)
+
+En France, l'Annexe A de la NF EN 1991-1-4 n'est pas applicable
+(Annexe nationale, AN 2) : le coefficient orographique se calcule par
+les **procédures 1 et 2 de l'Annexe nationale**. L'outil s'appuyait
+encore sur l'Annexe A ; cette version l'aligne sur l'Annexe nationale
+et ajoute le calcul de c₀(z).
+
+### Références et vocabulaire
+- Renvois à l'Annexe A remplacés par l'Annexe nationale
+- Cas alignés sur l'Annexe nationale :
+  **Cas 1 = procédure 1 (ΔAc)**, **Cas 2 = procédure 2** (colline en
+  chaîne, colline isolée, falaise ou escarpement)
+- Nouvel arbre de décision : obstacle bien individualisé ? → plateau
+  après la crête ? → longueur ≥ 10·H perpendiculairement au vent ?
+- La lecture automatique du relief est présentée comme une
+  **indication** (repères propres à l'outil), plus comme un verdict
+- Légende de la rosace harmonisée : < 5 %, 5 – 9 %, ≥ 9 %
+- Tableau et CSV : colonnes « Lecture du relief », « Pente ≥ 3° ? »,
+  « Indication »
+
+### Règles
+- La règle des 3° (§4.3.3(2)) ne s'applique plus qu'à la
+  **procédure 2**, avec une pente du terrain au vent mesurée sur **10·H**
+- Falaise : la survitesse s'étend sur le plateau jusqu'à **8·H**
+  derrière la crête
+- Procédure 1 : c₀ < 1 → c₀ = 1 ; c₀ > 1,15 → alerte « étude
+  spécifique » (simulation numérique ou soufflerie)
+- Message de fin d'analyse corrigé : l'ancien « Toutes les directions
+  sous 3° — c₀ = 1 » était inexact ; la barre d'état donne désormais
+  ΔAc et c₀(10 m)
+
+### Nouveau : calcul de c₀(z)
+- Fiche « Calcul de c₀(z) — Annexe nationale » sous la coupe
+- Saisie de la hauteur **z** (par exemple le faîtage)
+- Procédure 1 : c₀(z) = 1 + 0,004·ΔAc·e^(−0,014(z−10)) (4.12 à 4.14-NA)
+- Procédure 2 : Φ, L, Smax, α, kred selon le **Tableau 4.7(NA)**, zone
+  d'influence |X| < kred·L, formule 4.15-NA
+- Pour une colline, **vous choisissez la forme** (en chaîne ou isolée) :
+  pas de choix automatique
+- H, Lu et X sont lus sur la coupe mais **restent modifiables** ;
+  bouton « ↺ Relire sur la coupe »
+- Chaque étape du calcul est affichée avec le numéro de la formule
+- Le calcul est repris dans l'export **DOCX** (et résumé dans l'export SVG)
+
+### Schémas
+- Les extraits de la norme sont supprimés de l'aide (droits de
+  reproduction)
+- Trois schémas originaux : ΔAc en plan, colline, falaise (zones 1,5·L
+  et 8·H)
+
+### Inchangé
+- Pentes de la rosace, ΔAc, accès IGN, correction littorale, vue 3D,
+  catégories de terrain : résultats identiques à la v3.5
+
+### À savoir
+- La géométrie lue automatiquement (H, Lu, X) a la précision du pas
+  d'échantillonnage du profil : vérifiez-la avant de retenir c₀
+
+
+## v3.5.0 — Novembre 2026 — Éléments de suivi communs aux outils bois
+
+### Ajouts
+- En-tête : boutons **« À propos »** (lien vers la page
+  toad35-framer.github.io/outils-bois/) et **« Partager »**
+- Fenêtre de partage : le lien partagé est toujours celui de la page
+  des outils bois
+- Fenêtre Ko-fi déclenchée par le **nombre de calculs** (et non plus
+  d'ouvertures) ; compteur local `alti-vent_utilisations`
+  (`?testkofi` dans l'adresse pour tester)
+
+### Corrections
+- Affichage mobile : la page ne déborde plus en largeur
+
+
+## v3.4.0 — Novembre 2026 — Formulaire « Une recommandation ? »
+
+### Ajouts
+- Petit formulaire de retour **« Une recommandation ? »** pour
+  envoyer une remarque ou une suggestion à l'auteur
+- Envoi seulement si l'adresse de réception est configurée ; sinon le
+  formulaire reste en **mode test** (rien n'est envoyé)
+
+### Inchangé
+- Calculs et compteur Ko-fi
+
+
 ## v3.3.0 — Novembre 2026 — Soutien Ko-fi
 
 ### Ajouts

@@ -1,6 +1,6 @@
 # Alti-Vent — Rosace orographique selon NF EN 1991-1-4
 
-Outil web d'analyse automatique du relief autour d'un site de construction pour la détermination du coefficient orographique **c₀(z)** selon la norme **NF EN 1991-1-4 §4.3.3 et Annexe A** (Eurocode 1 — actions du vent sur les structures).
+Outil web d'analyse automatique du relief autour d'un site de construction pour la détermination du coefficient orographique **c₀(z)** selon la norme **NF EN 1991-1-4 §4.3.3 et son Annexe nationale française** (Eurocode 1 — actions du vent sur les structures).
 
 > ⚠ **Avertissement** : Cet outil est fourni à des fins pédagogiques et d'assistance au pré-dimensionnement. Les résultats doivent être vérifiés par un professionnel qualifié.
 
@@ -14,8 +14,9 @@ Pour calculer la pression dynamique de pointe du vent au sens de l'Eurocode 1, i
 
 - Interrogation de l'API IGN Géoplateforme pour récupérer les altitudes du relief en haute résolution (1 m, RGE ALTI®)
 - Tracé d'une **rosace** colorée de 12, 16 ou 24 directions selon la pente moyenne sur chaque azimut
-- Identification automatique du **cas EC1 applicable** par direction (terrain plat / obstacles variés / colline / falaise)
+- Lecture indicative du relief par direction (relief faible / procédure 1 / colline / falaise) : **le choix du cas vous revient**
 - Calcul des paramètres géométriques **H, Lu, X** ou de l'altitude relative **ΔAc**
+- **Calcul de c₀(z)** selon les procédures 1 et 2 de l'Annexe nationale, avec la hauteur z de votre choix
 - Croisement avec les données **OpenStreetMap** (via Overpass API) pour estimer les catégories de terrain (0, II, IIIa, IIIb, IV) selon EC1
 - Export d'une **page d'analyse** prête à insérer dans une note de calcul (SVG ou DOCX)
 - **Vue 3D** du terrain avec fond de carte drapé et rosace suivant le relief
@@ -29,7 +30,7 @@ L'outil tourne **intégralement dans le navigateur** : pas de serveur, pas d'ins
 
 ### Carte et rosace
 - Fond de carte **Photo aérienne IGN**, **Plan IGN**, **Analyse hauteur** (carte thermique d'altitude générée côté client), **Profil OSM** (catégories de terrain) ou **aucun fond**
-- Rosace des pentes moyennes avec code couleur (vert < 3° / orange 3-5° / rouge > 5°)
+- Rosace des pentes moyennes avec code couleur (vert < 5 % / orange 5 – 9 % / rouge ≥ 9 %)
 - Bouton **"Corriger les altitudes < 0 m"** pour traiter les éventuelles valeurs aberrantes du MNT (zones côtières)
 
 ### Saisie du site
@@ -38,7 +39,7 @@ L'outil tourne **intégralement dans le navigateur** : pas de serveur, pas d'ins
 - Choix du rayon (500 m à 1 km), pas angulaire (15° à 45°), exemples préchargés
 
 ### Panneau Profil altimétrique
-- Sélection manuelle du **cas de calcul EC1** (Cas 02, 03 ou 04) avec aide visuelle (schémas extraits de la norme)
+- Sélection manuelle du **cas** : Cas 1 — orographie variée (procédure 1), Cas 2 — colline ou falaise (procédure 2), avec arbre de décision et schémas originaux
 - Affichage de **deux profils-diamètre** :
   - Diamètre principal (axe d'azimut sélectionné)
   - Diamètre secondaire (perpendiculaire)
@@ -48,14 +49,15 @@ L'outil tourne **intégralement dans le navigateur** : pas de serveur, pas d'ins
 
 ### Analyse
 - Pente moyenne sur chaque diamètre
-- Pour le cas 02 : formule complète **Am = (2·Ac + AN1+AN2 + ... + AO2) / 10** avec les 8 valeurs cardinales détaillées
-- Pour les cas 03/04 : paramètres **H, Lu, X signé** sur les 2 diamètres
+- Procédure 1 : formule complète **Am = (2·Ac + AN1+AN2 + ... + AO2) / 10** avec les 8 valeurs cardinales détaillées
+- Procédure 2 : paramètres **H, Lu, X signé** sur les 2 diamètres, pente au vent sur 10·H
+- Fiche **c₀(z)** : étapes détaillées avec les numéros de formules de l'Annexe nationale (Tableau 4.7(NA) pour Smax, α, kred) ; H, Lu, X restent modifiables
 - Pourcentages par catégorie EC1 (faisceau ±15°) basés sur les polygones OSM
 
 ### Exports
 - **CSV** : synthèse par direction (1 ligne par azimut) + récap ΔAc global
 - **SVG** : page d'analyse A4 portrait complète (rosace + 2 profils + paramètres + catégories)
-- **DOCX** : version Word prête à insérer dans une note de calcul
+- **DOCX** : version Word prête à insérer dans une note de calcul, avec le calcul de c₀(z)
 
 ---
 
@@ -81,13 +83,15 @@ L'outil est entièrement contenu dans un seul fichier HTML : aucune installation
 
 | Référence | Mise en œuvre |
 |---|---|
-| NF EN 1991-1-4 §4.3.3 | Seuil de pente moyenne 3° (≈ 5 %) pour déclencher le calcul de c₀ |
-| NF EN 1991-1-4 Annexe A | Détermination de H, Lu, X selon Figure A.2 (colline) et Figure A.3 (falaise) |
-| Annexe Nationale française | Méthode ΔAc pour le cas 2 (orographie variée), calcul sur 8 points cardinaux à 500 m et 1000 m |
+| NF EN 1991-1-4 §4.3.3 + note de l'AN | Règle des 3° appliquée à la seule procédure 2, pente au vent sur 10·H ; plateau derrière une falaise concerné jusqu'à 8·H |
+| Annexe nationale — procédure 1 | ΔAc sur 8 points à 500 m et 1000 m (4.12 et 4.13-NA) ; c₀(z) ; c₀ < 1 → 1, c₀ > 1,15 → étude spécifique |
+| Annexe nationale — procédure 2 | Φ = H/Lu, L, Tableau 4.7(NA) (colline en chaîne, colline isolée, falaise), formule 4.15-NA |
+| Annexe nationale, AN 2 | L'Annexe A de la NF EN 1991-1-4 n'est pas applicable en France : elle n'est pas utilisée |
 | Catégories de terrain §4.3.2 | Faisceau ±15° autour de la direction du vent, classification 0 / II / IIIa / IIIb / IV |
 
 **Limites connues** :
-- La distinction colline en chaîne (cas 3) / colline isolée (cas 5) nécessite une vérification visuelle de la largeur perpendiculaire au vent (≥ 10·H pour chaîne)
+- La distinction colline en chaîne / colline isolée est laissée à l'utilisateur (largeur perpendiculaire au vent ≥ 10·H pour une chaîne)
+- H, Lu et X sont lus sur le profil avec la précision du pas d'échantillonnage : à vérifier avant de retenir c₀
 - Les catégories de terrain sont estimées à partir des tags OSM (`landuse`, `natural`, `building`, `place`, `leisure`) avec une priorité de classification mer > centre-ville > urbain > forêt/village > campagne. Une vérification manuelle reste recommandée pour les sites particuliers
 - Le clamp littoral automatique préserve les dépressions terrestres réelles ; pour les zones où le MNT renvoie des bathymetries aberrantes (-1000 m parfois en bord de mer), utiliser le bouton "Corriger les altitudes < 0 m"
 
@@ -97,7 +101,8 @@ L'outil est entièrement contenu dans un seul fichier HTML : aucune installation
 
 ```
 alti-vent/
-├── index.html              ← l'outil complet, version en cours (autonome, ~400 KB)
+├── index.html              ← l'outil complet, version en cours (autonome, ~375 KB)
+├── alti-vent-v3.6.0.html   ← archive de la version 3.6.0
 ├── alti-vent-v3.3.0.html   ← archive de la version 3.3.0
 ├── alti-vent-v3.2.0.html   ← archive de la version 3.2.0
 ├── alti-vent-v3.1.0.html   ← archive de la version 3.1.0
@@ -118,7 +123,7 @@ alti-vent/
 
 Les services IGN limitent le débit (5 requêtes par seconde pour l'altimétrie). En cas de doute sur un accès, le bouton **« Tester les accès IGN »**, en pied de page de l'outil, indique quel service ne répond pas.
 - **OpenStreetMap** (tuiles + Overpass API) : occupation du sol pour les catégories de terrain
-- **Norme NF EN 1991-1-4** : schémas illustrant les cas 02, 03, 04 (modal d'aide)
+- **Norme NF EN 1991-1-4 et Annexe nationale** : formules et coefficients (les schémas de l'aide sont des dessins originaux, aucune figure de la norme n'est reproduite)
 
 ---
 
